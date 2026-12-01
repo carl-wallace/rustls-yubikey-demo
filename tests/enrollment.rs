@@ -21,7 +21,7 @@ use x509_cert::{der::Encode, name::Name, serial_number::SerialNumber, time::Vali
 use yubikey::{
     certificate::{yubikey_signer, Certificate},
     piv::{self, AlgorithmId, Key, RetiredSlotId, SlotId},
-    Error, MgmKey, PinPolicy, Serial, TouchPolicy, YubiKey,
+    CccId, ChuId, Error, MgmKey, PinPolicy, Serial, TouchPolicy, YubiKey,
 };
 
 static YUBIKEY: Lazy<Mutex<YubiKey>> = Lazy::new(|| {
@@ -717,6 +717,45 @@ mod pqc {
         eprintln!("device reset: PIV applet wiped, credentials back to defaults");
     }
 
+    /// Writes a CCC and a CHUID, each with a fresh random card identifier, as pbyk's
+    /// `reset_yubikey` does (and `yubico-piv-tool -a set-ccc` / `-a set-chuid` before it).
+    ///
+    /// A reset leaves the applet without either object, and macOS's built-in PIV token driver
+    /// (CryptoTokenKit `pivtoken`) does not present a card that lacks them, so without these the
+    /// keychain browsers (Safari, Chrome, Edge) never see the card's certificates. Firefox through
+    /// ykcs11 does not need them. The templates are pbyk's, byte for byte.
+    ///
+    /// Needs the management key to have been authenticated.
+    fn write_ccc_and_chuid(yubikey: &mut YubiKey) {
+        // f0: card identifier = GSC-IS RID a000000116, manufacturer ff (dummy), card type 02
+        // (JavaCard), then 14 bytes of card ID; the rest is the SP 800-73 CCC as pbyk writes it.
+        const CCC_TMPL: [u8; CccId::BYTE_SIZE] = [
+            0xf0, 0x15, 0xa0, 0x00, 0x00, 0x01, 0x16, 0xff, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf1, 0x01, 0x21, 0xf2, 0x01,
+            0x21, 0xf3, 0x00, 0xf4, 0x01, 0x00, 0xf5, 0x01, 0x10, 0xf6, 0x00, 0xf7, 0x00, 0xfa,
+            0x00, 0xfb, 0x00, 0xfc, 0x00, 0xfd, 0x00, 0xfe, 0x00,
+        ];
+        // FASC-N (fixed test value), then 34 10 + 16-byte card UUID, expiry 2030-01-01, empty
+        // signature, error detection code.
+        const CHUID_TMPL: [u8; ChuId::BYTE_SIZE] = [
+            0x30, 0x19, 0xd4, 0xe7, 0x39, 0xda, 0x73, 0x9c, 0xed, 0x39, 0xce, 0x73, 0x9d, 0x83,
+            0x68, 0x58, 0x21, 0x08, 0x42, 0x10, 0x84, 0x21, 0xc8, 0x42, 0x10, 0xc3, 0xeb, 0x34,
+            0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x35, 0x08, 0x32, 0x30, 0x33, 0x30, 0x30, 0x31, 0x30, 0x31, 0x3e,
+            0x00, 0xfe, 0x00,
+        ];
+
+        let mut ccc = CCC_TMPL;
+        ccc[9..23].copy_from_slice(&rand::random::<[u8; 14]>());
+        CccId(ccc).set(yubikey).expect("write the CCC");
+
+        let mut chuid = CHUID_TMPL;
+        chuid[29..45].copy_from_slice(&rand::random::<[u8; 16]>());
+        ChuId(chuid).set(yubikey).expect("write the CHUID");
+
+        eprintln!("CCC and CHUID written");
+    }
+
     /// Replaces the factory management key, as an enrollment does.
     ///
     /// Set `YK_MGM_KEY` to 48 hex characters to install a particular key -- a deployment's, to
@@ -731,6 +770,8 @@ mod pqc {
         yubikey
             .authenticate(&default_key)
             .expect("authenticate with the default management key");
+
+        write_ccc_and_chuid(yubikey);
 
         let mgm = match env::var("YK_MGM_KEY") {
             Ok(hex) => {
