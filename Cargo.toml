@@ -30,16 +30,8 @@ x509-cert = { version = "0.3.0-rc.4", features = ["builder", "hazmat"] }
 # generated.
 ml-dsa = "0.1.1"
 ml-kem = { version = "0.3.2", features = ["pkcs8"] }
-# Packs and unpacks the PKCS #12 the recovered-key steps deliver, as an issuer does.
-# Submitted for consideration in the pkcs12 crate: https://github.com/RustCrypto/formats/pull/2299
-# (head 20548ee3e23f1318968039f2cacadfbd67bace59 as of 2026-11-19).
-pkcs12_builder = { git = "https://github.com/carl-wallace/pkcs12_builder.git", rev = "fee87548124d7473e0cf4c8a7184cb8049943c1c" }
+# Packs and unpacks the PKCS #12 the recovered-key steps deliver, as an issuer does. Not yet on
+# crates.io, so it is taken from its repository at a pinned commit.
+certval-pkcs12 = { git = "https://github.com/carl-wallace/certval-pkcs12.git", rev = "41b6516ad86b7d0562be9bedafc59af22aa1e224" }
 
 [workspace]
-
-# pkcs12_builder depends on cms ^0.3.0-pre.2 while the published pkcs12 pins cms =0.3.0-pre.1,
-# so the two cannot be resolved from crates.io alone. Taking both from the formats repository
-# resolves the conflict. Pinned: later formats commits need an unpublished x509-cert.
-[patch.crates-io]
-cms    = { git = "https://github.com/RustCrypto/formats.git", rev = "2fb80dd7144c6edd2ef780a642de44ab32eadd94" }
-pkcs12 = { git = "https://github.com/RustCrypto/formats.git", rev = "2fb80dd7144c6edd2ef780a642de44ab32eadd94" }

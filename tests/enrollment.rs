@@ -51,6 +51,7 @@ mod pqc {
     // PQC support
     //
 
+    use certval_pkcs12::{asn1_utils::parse_pkcs12, Pkcs12Builder};
     use ml_dsa::{
         MlDsa44, MlDsa65, MlDsa87, Signature as MlDsaSoftSignature, SigningKey as MlDsaSigningKey,
         VerifyingKey as MlDsaVerifyingKey,
@@ -59,7 +60,6 @@ mod pqc {
         DecapsulationKey as MlKemDecapsulationKey, EncapsulationKey as MlKemEncapsulationKey,
         MlKem768,
     };
-    use pkcs12_builder::{asn1_utils::parse_pkcs12, Pkcs12Builder};
     use rsa::pkcs8::{EncodePrivateKey, PrivateKeyInfoRef};
     use x509_cert::{
         builder::{profile::BuilderProfile, Builder, CertificateBuilder},

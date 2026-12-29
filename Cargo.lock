@@ -166,6 +166,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "certval-pkcs12"
+version = "0.1.0-rc.1"
+source = "git+https://github.com/carl-wallace/certval-pkcs12.git?rev=41b6516ad86b7d0562be9bedafc59af22aa1e224#41b6516ad86b7d0562be9bedafc59af22aa1e224"
+dependencies = [
+ "cms",
+ "const-oid",
+ "crypto-common",
+ "der",
+ "hmac",
+ "log",
+ "pkcs12",
+ "pkcs5",
+ "pkcs8",
+ "rand_core",
+ "sha2",
+ "spki",
+ "subtle",
+ "x509-cert",
+ "zeroize",
+]
+
+[[package]]
 name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -201,8 +223,9 @@ checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
 
 [[package]]
 name = "cms"
-version = "0.3.0-pre.2"
-source = "git+https://github.com/RustCrypto/formats.git?rev=2fb80dd7144c6edd2ef780a642de44ab32eadd94#2fb80dd7144c6edd2ef780a642de44ab32eadd94"
+version = "0.3.0-rc.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d089eddc8a5c984d82fcf1427367a6fa0d019d5af04b6e3197e86c8989533b8d"
 dependencies = [
  "const-oid",
  "der",
@@ -823,36 +846,15 @@ dependencies = [
 
 [[package]]
 name = "pkcs12"
-version = "0.2.0-pre.0"
-source = "git+https://github.com/RustCrypto/formats.git?rev=2fb80dd7144c6edd2ef780a642de44ab32eadd94#2fb80dd7144c6edd2ef780a642de44ab32eadd94"
+version = "0.2.0-rc.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9fd993500a1de8a428a2e6cc9a2ec942c99a801a88d58a24fb986c5ad3b767ca"
 dependencies = [
  "cms",
  "const-oid",
  "der",
  "digest",
  "spki",
- "x509-cert",
- "zeroize",
-]
-
-[[package]]
-name = "pkcs12_builder"
-version = "0.1.1"
-source = "git+https://github.com/carl-wallace/pkcs12_builder.git?rev=fee87548124d7473e0cf4c8a7184cb8049943c1c#fee87548124d7473e0cf4c8a7184cb8049943c1c"
-dependencies = [
- "cms",
- "const-oid",
- "crypto-common",
- "der",
- "hmac",
- "log",
- "pkcs12",
- "pkcs5",
- "pkcs8",
- "rand_core",
- "sha2",
- "spki",
- "subtle",
  "x509-cert",
  "zeroize",
 ]
@@ -1108,13 +1110,13 @@ dependencies = [
 name = "rustls-yubikey-demo"
 version = "0.0.0"
 dependencies = [
+ "certval-pkcs12",
  "cipher",
  "env_logger",
  "log",
  "ml-dsa",
  "ml-kem",
  "once_cell",
- "pkcs12_builder",
  "rand",
  "rsa",
  "rustls",
