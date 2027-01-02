@@ -168,7 +168,8 @@ dependencies = [
 [[package]]
 name = "certval-pkcs12"
 version = "0.1.0-rc.1"
-source = "git+https://github.com/carl-wallace/certval-pkcs12.git?rev=41b6516ad86b7d0562be9bedafc59af22aa1e224#41b6516ad86b7d0562be9bedafc59af22aa1e224"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "59d96a68b1e34ba2a79b503a5c499f515d571d79ff9a137b4df51dd453877d38"
 dependencies = [
  "cms",
  "const-oid",

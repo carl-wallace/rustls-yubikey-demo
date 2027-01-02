@@ -30,8 +30,7 @@ x509-cert = { version = "0.3.0-rc.4", features = ["builder", "hazmat"] }
 # generated.
 ml-dsa = "0.1.1"
 ml-kem = { version = "0.3.2", features = ["pkcs8"] }
-# Packs and unpacks the PKCS #12 the recovered-key steps deliver, as an issuer does. Not yet on
-# crates.io, so it is taken from its repository at a pinned commit.
-certval-pkcs12 = { git = "https://github.com/carl-wallace/certval-pkcs12.git", rev = "41b6516ad86b7d0562be9bedafc59af22aa1e224" }
+# Packs and unpacks the PKCS #12 the recovered-key steps deliver, as an issuer does.
+certval-pkcs12 = "0.1.0-rc.1"
 
 [workspace]
